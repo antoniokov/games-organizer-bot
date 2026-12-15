@@ -46,13 +46,15 @@ const logAndReturnError = (res, code, error) => {
 };
 
 const buildMessage = (game) => {
-    const name = `<b>${game.name || 'Untitled'}</b>`;
+    const name = `<b>${escape(game.name || 'Untitled')}</b>`;
 
-    const place = game.address && game.googleMapsLink
-        ? `<a href = "${game.googleMapsLink}">${game.address}</a>`
-        : game.address || game.googleMapsLink || null;
+    const address = game.address && escape(game.address);
+    const link = game.googleMapsLink && escape(game.googleMapsLink);
+    const place = address && link
+        ? `<a href = "${link}">${address}</a>`
+        : address || link || null;
 
-    const limit = game.limit ? ` (max. ${game.limit})` : '';
+    const limit = game.limit ? ` (max. ${escape(String(game.limit))})` : '';
     const participantsHeader = `\n<b>Participants</b>${limit}:`;
     const participants = game.participants ? escape(game.participants) : '(click ➕ to sign up)';
     const waitlist = game.reserves ? `\n<b>Waitlist</b> \n${escape(game.reserves)}` : null;
