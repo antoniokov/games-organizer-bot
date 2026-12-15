@@ -14,6 +14,12 @@ Telegram bot for managing sign-ups for game events. Users interact via inline bu
 
 No test suite exists.
 
+## Commits
+
+- **Only humans author commits.** AI agents must never set themselves as a commit's author or committer, and must not add `Co-Authored-By` lines, session links or any other agent attribution to commit messages.
+- If the configured git identity belongs to an agent (Claude Code on the web commits as Claude by default), ask the human which identity to commit under before committing. Before pushing, check author and committer with `git log -1 --format='%an <%ae> | %cn <%ce>'`.
+- Never write anyone's name, email or other personal details into the repo's files.
+
 ## Architecture
 
 Two AWS Lambda functions exposed as HTTP endpoints via API Gateway:
