@@ -37,6 +37,8 @@ functions:
           method: post
   sync:
     handler: sync.handler
+    environment:
+      SYNC_SECRET: ${env:SYNC_SECRET}
     events:
       - http:
           path: /sync-game

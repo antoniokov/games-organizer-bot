@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import serverlessHttp from 'serverless-http';
 import {Telegraf, Markup} from 'telegraf';
 import express from 'express';
@@ -5,13 +6,32 @@ import Fibery from 'fibery-unofficial';
 import escape from "escape-html";
 
 
-const app = express();
-app.use(express.json());
-
 const botToken = process.env.BOT_TOKEN;
 if (!botToken) {
     throw new Error('Please provide BOT_TOKEN')
 }
+
+const syncSecret = Buffer.from(process.env.SYNC_SECRET || '');
+if (syncSecret.length === 0) {
+    throw new Error('Please provide SYNC_SECRET');
+}
+
+const hasValidSecret = (req) => {
+    const provided = Buffer.from(req.get('X-Sync-Secret') || '');
+    return provided.length === syncSecret.length && timingSafeEqual(provided, syncSecret);
+};
+
+const app = express();
+
+// Before the body parser, so a request without the secret is rejected before its body is read
+app.use((req, res, next) => {
+    if (!hasValidSecret(req)) {
+        console.warn(`Rejected ${req.method} ${req.path}: missing or wrong X-Sync-Secret header`);
+        return res.sendStatus(401);
+    }
+    next();
+});
+app.use(express.json());
 
 const bot = new Telegraf(botToken);
 
