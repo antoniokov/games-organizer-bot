@@ -4,6 +4,10 @@ service: games-organizer-bot
 
 package:
   excludeDevDependencies: true
+  patterns:
+    - '!test/**'
+    - '!.claude/**'
+    - '!.idea/**'
 
 useDotenv: true
 

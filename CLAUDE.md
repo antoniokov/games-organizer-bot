@@ -8,11 +8,19 @@ Telegram bot for managing sign-ups for game events. Users interact via inline bu
 
 ## Commands
 
-- `npm run release` — deploy to AWS via Serverless Framework
-- `npm run release -- --stage prod` — deploy to production
+- `npm test` — run the test suite (Node's built-in runner, no dependencies, well under a second)
+- `npm run release` — run the tests, then deploy to the dev stage via Serverless Framework
+- `npm run release -- --stage prod` — run the tests, then deploy to production
 - `npm run purge` — remove the deployed stack
 
-No test suite exists.
+## Tests
+
+- `test/*.test.js` call the real Lambda handlers with fake API Gateway events, so each request runs through `serverless-http`, Express/Telegraf, the bot's code and the HTTP clients.
+- `test/helpers.js` fakes Fibery and Telegram by redirecting `https.request` (used by both `request` and `node-fetch`) to a local server, and makes `fetch()` throw, so a test can never reach the real APIs. It also captures console output into `fake.logs`.
+- After every test, `fake.verify()` checks that no call went to an unfaked host and that every message sent to Telegram is valid for its HTML parse mode.
+- Each test file runs in its own process. `ui.js` caches Players by Telegram user id for the module's lifetime, so ui tests tap as a new user each time.
+- The fakes only answer what they're told, so they can't catch a wrong Fibery query or how Telegram renders a message. Check those on the dev stage (a real tap and a game edit) before deploying to prod.
+- `test/` is excluded from the Lambda package via `package.patterns`.
 
 ## Commits
 

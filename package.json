@@ -6,9 +6,10 @@
   "type": "module",
   "scripts": {
     "serverless": "serverless",
-    "release": "serverless deploy",
+    "release": "npm test && serverless deploy",
     "purge": "serverless remove",
-    "set-webhook": "telegraf -m setWebhook"
+    "set-webhook": "telegraf -m setWebhook",
+    "test": "node --test \"test/**/*.test.js\""
   },
   "dependencies": {
     "escape-html": "^1.0.3",
