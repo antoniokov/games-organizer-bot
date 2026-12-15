@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import serverlessHttp from 'serverless-http';
 import { Telegraf } from 'telegraf';
 import Fibery from 'fibery-unofficial';
@@ -9,6 +9,11 @@ if (!botToken) {
 }
 
 const bot = new Telegraf(botToken);
+
+const webhookSecret = Buffer.from(process.env.TELEGRAM_WEBHOOK_SECRET || '');
+if (webhookSecret.length === 0) {
+    throw new Error('Please provide TELEGRAM_WEBHOOK_SECRET in .env file');
+}
 
 if(!process.env.FIBERY_HOST || !process.env.FIBERY_UI_TOKEN) {
     throw new Error('Please provide FIBERY_HOST and FIBERY_UI_TOKEN in .env file');
@@ -222,4 +227,19 @@ bot.action('OPT_OUT', async (ctx) => {
     return await ctx.answerCbQuery(`You've opted out 👌`);
 });
 
-export const handler = serverlessHttp(bot.webhookCallback("/bot"));
+const hasValidSecret = (req) => {
+    const provided = Buffer.from(req.headers['x-telegram-bot-api-secret-token'] || '');
+    return provided.length === webhookSecret.length && timingSafeEqual(provided, webhookSecret);
+};
+
+const webhook = bot.webhookCallback("/bot");
+
+// Checked here rather than with Telegraf's secretToken option, which rejects without logging anything
+export const handler = serverlessHttp((req, res) => {
+    if (!hasValidSecret(req)) {
+        console.warn(`Rejected ${req.method} ${req.url}: missing or wrong X-Telegram-Bot-Api-Secret-Token header`);
+        res.statusCode = 401;
+        return res.end();
+    }
+    return webhook(req, res);
+});

@@ -31,6 +31,8 @@ provider:
 functions:
   ui:
     handler: ui.handler
+    environment:
+      TELEGRAM_WEBHOOK_SECRET: ${env:TELEGRAM_WEBHOOK_SECRET}
     events:
       - http:
           path: /bot
